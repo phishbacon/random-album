@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fakeFetch, header } from './helpers.mjs';
@@ -75,7 +76,7 @@ function pmsHandler(options = {}) {
 }
 
 function appFor({ env, handler }) {
-  const dataDir = mkdtempSync(path.join('/tmp/opencode', 'random-album-'));
+  const dataDir = mkdtempSync(path.join(tmpdir(), 'random-album-'));
   const store = createStore(path.join(dataDir, 'plex.json'));
   const app = createApp({ env: { ...env }, store, fetchFn: fakeFetch(handler) });
   return { app, store, file: path.join(dataDir, 'plex.json') };
