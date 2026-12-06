@@ -31,6 +31,22 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+function firstForwardedValue(header) {
+  const [first] = String(header ?? '').split(',');
+  const value = first.trim();
+  return value || null;
+}
+
+/** Where plex.tv should send the browser back to, as the proxy knows it. */
+function forwardUrlFor(req) {
+  const proto = firstForwardedValue(req.headers['x-forwarded-proto']) ?? 'http';
+  const host =
+    firstForwardedValue(req.headers['x-forwarded-host']) ??
+    req.headers.host ??
+    'localhost';
+  return `${proto}://${host}/`;
+}
+
 async function readJsonBody(req) {
   const chunks = [];
   let size = 0;
@@ -168,7 +184,7 @@ export function createApp({ env = process.env, store, fetchFn = globalThis.fetch
     if (req.method === 'POST' && url.pathname === '/api/auth/start') {
       const pin = await createPin(clientId, { fetchFn });
       state.pin = pin;
-      const forwardUrl = `http://${req.headers.host ?? 'localhost'}/`;
+      const forwardUrl = forwardUrlFor(req);
       return sendJson(res, 200, {
         authUrl: buildAuthUrl({ clientId, code: pin.code, forwardUrl }),
       });

@@ -3,7 +3,21 @@ let pollTimer = null;
 
 async function api(path, options) {
   const res = await fetch(path, options);
-  const body = await res.json().catch(() => ({}));
+  const text = await res.text();
+  let body;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    // A challenge page (expired Cloudflare Access session, proxy error) comes
+    // back as HTTP 200 HTML, so res.ok alone would report success for a page
+    // that is not this app. Say what actually happened instead of failing later.
+    const error = new Error(
+      'This app did not answer — your Cloudflare Access session may have expired. Reload the page.',
+    );
+    error.status = res.status;
+    error.notApp = true;
+    throw error;
+  }
   if (!res.ok) {
     const error = new Error(body.message || 'Something went wrong');
     error.status = res.status;

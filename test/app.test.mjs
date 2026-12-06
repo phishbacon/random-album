@@ -200,10 +200,10 @@ test('signs in through the plex.tv PIN flow and persists the token', async (t) =
   const params = new URLSearchParams(authUrl.slice(authUrl.indexOf('#?') + 2));
   assert.equal(params.get('code'), 'pin-code');
   assert.equal(params.get('clientID'), store.get().clientId);
+  assert.equal(params.get('forwardUrl'), `${origin}/`, 'no proxy: use the host as given');
 
   const pending = await (await nodeFetch(`${origin}/api/auth/status`)).json();
   assert.deepEqual(pending, { authed: false, user: null, pin: 'pending' });
-
   claimed = true;
   const done = await (await nodeFetch(`${origin}/api/auth/status`)).json();
   assert.deepEqual(done, { authed: true, user: 'casey', pin: null });
@@ -325,4 +325,29 @@ test('the page and the script agree on element ids', () => {
   for (const id of referenced) {
     assert.ok(ids.includes(id), `app.js uses #${id}, which index.html does not define`);
   }
+});
+
+test('builds the Plex return URL the way the proxy sees it', async (t) => {
+  const handler = async (request) => {
+    if (request.method === 'POST' && request.url === 'https://plex.tv/api/v2/pins') {
+      return { body: { id: 9, code: 'pin-code' } };
+    }
+    return null;
+  };
+  const { app } = appFor({ env: { PLEX_URL: 'http://plex.test' }, handler });
+  const port = await start(app);
+  t.after(() => app.close());
+
+  const res = await nodeFetch(`http://127.0.0.1:${port}/api/auth/start`, {
+    method: 'POST',
+    headers: {
+      // An HTTPS-terminating proxy in front of us, on a non-default host.
+      'x-forwarded-proto': 'https, http',
+      'x-forwarded-host': 'music.example.com',
+    },
+  });
+  assert.equal(res.status, 200);
+  const { authUrl } = await res.json();
+  const params = new URLSearchParams(authUrl.slice(authUrl.indexOf('#?') + 2));
+  assert.equal(params.get('forwardUrl'), 'https://music.example.com/');
 });

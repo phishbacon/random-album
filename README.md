@@ -51,6 +51,26 @@ discovers your servers through plex.tv on first sign-in.
 Which library draws come from is chosen in the UI (stored in `DATA_DIR` as
 `libraryKey`).
 
+## Behind a reverse proxy
+
+The app assumes nothing about its own origin: every link it returns is
+relative, and the one absolute URL it builds — plex.tv's post sign-in return
+— honours `X-Forwarded-Proto` and `X-Forwarded-Host`, so TLS termination in
+front of it just works. Nothing depends on the client IP, so
+`X-Forwarded-For` is irrelevant.
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_set_header Host              $host;
+    proxy_set_header X-Forwarded-Proto  $scheme;
+    proxy_set_header X-Forwarded-Host   $host;
+}
+```
+
+Give the upstream a timeout headroom above 30 seconds: a draw can take ~20s
+when both storefront lookups are slow (each is capped at 8s).
+
 ## Docker
 
 ```sh
