@@ -1,0 +1,11 @@
+.git
+.github
+.gitignore
+.env
+.env.example
+data
+test
+node_modules
+*.log
+Dockerfile
+.dockerignore

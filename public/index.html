@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Random Album</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="top">
+        <h1>Random Album</h1>
+        <p class="account" id="account" hidden>
+          <span id="account-name"></span>
+          <button type="button" class="link" id="sign-out">Sign out</button>
+        </p>
+      </header>
+
+      <p class="notice" id="notice" role="alert" hidden></p>
+
+      <section class="panel" id="sign-in" hidden>
+        <p>
+          Pulls a random album from your Plex library and links to it on Apple
+          Music and Spotify when it’s there.
+        </p>
+        <button type="button" class="primary" id="sign-in-button">
+          Sign in with Plex
+        </button>
+        <p class="hint" id="sign-in-status" role="status"></p>
+      </section>
+
+      <section id="library" hidden>
+        <p class="picker">
+          <label for="library-select">Library</label>
+          <select id="library-select" aria-label="Music library to draw from"></select>
+        </p>
+
+        <article class="card" id="card">
+          <img id="art" alt="" hidden />
+          <div class="meta">
+            <h2 id="title"></h2>
+            <p id="artist"></p>
+            <p class="hint" id="year"></p>
+          </div>
+        </article>
+
+        <div class="actions">
+          <button type="button" class="primary" id="again">
+            Another random album
+          </button>
+          <a
+            class="secondary"
+            id="apple"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+            >Apple Music</a
+          >
+          <a
+            class="secondary"
+            id="spotify"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+            >Spotify</a
+          >
+        </div>
+
+        <p class="hint" id="album-status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
